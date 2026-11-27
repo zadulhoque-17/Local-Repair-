@@ -1,6 +1,6 @@
 # Local-Repair
 
-**A verified on-demand home and office repair marketplace for urban Bangladesh** (project name in the proposal: *FixIt Local*).
+**A verified on-demand home and office repair marketplace for urban Bangladesh** 
 
 Local Repair connects households and small offices in Dhaka with vetted electricians and appliance technicians. Technicians are verified before they can accept jobs, prices are shown upfront, and every completed job builds a visible rating and service history.
 
