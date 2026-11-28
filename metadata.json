@@ -1,0 +1,6 @@
+{
+  "name": "LocalRepair - Verified On-Demand Repair Marketplace",
+  "description": "On-demand verified electrical and air-conditioning repair marketplace for Dhaka households and offices with upfront pricing, verified technician badges, and transparent booking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
