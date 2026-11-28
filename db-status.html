@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LocalRepair - Database Status</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:0;background:#f1f5f9;color:#0f172a}
+header{background:#1e3a8a;color:#fff;padding:16px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:13px;opacity:.85}
+main{max-width:1000px;margin:20px auto;padding:0 16px}
+.ok{background:#dcfce7;color:#166534;padding:10px 14px;border-radius:8px;margin-bottom:14px;font-weight:600}
+.bad{background:#fee2e2;color:#991b1b;padding:10px 14px;border-radius:8px;margin-bottom:14px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px}
+.card h3{margin:0 0 2px;font-size:13px;color:#475569;text-transform:uppercase;letter-spacing:.04em}
+.card .n{font-size:30px;font-weight:700;color:#1e3a8a}
+.card ul{margin:6px 0 0;padding:0;list-style:none;font-size:12px;color:#475569}
+.card li{padding:1px 0}
+.new{color:#15803d;font-weight:700}
+small{color:#64748b}
+</style></head><body>
+<header><h1>LocalRepair - Live MySQL Database Status</h1><p>Shows the rows stored in the "localrepair" database. Refreshes every 3 seconds, so you can watch new entries arrive.</p></header>
+<main><div id="msg" class="bad">Checking database...</div><div id="grid" class="grid"></div>
+<p><small>Same data in phpMyAdmin: http://localhost/phpmyadmin &rarr; localrepair &rarr; tables. Rows saved in the last 60 seconds are marked NEW.</small></p></main>
+<script>
+var prev=null;
+function load(){
+ fetch('api/status').then(function(r){return r.json()}).then(function(d){
+  if(!d.success){throw new Error(d.message||'error')}
+  var m=document.getElementById('msg');m.className='ok';m.textContent='Connected to MySQL database "'+d.database+'"';
+  var g='';Object.keys(d.tables).forEach(function(t){
+   var x=d.tables[t],extra='';
+   if(prev&&prev[t]!==undefined&&x.rows>prev[t])extra=' <span class="new">(+'+(x.rows-prev[t])+' new)</span>';
+   var li=x.latest.map(function(r){var age=(Date.now()-new Date(r.updated_at.replace(' ','T')).getTime())/1000;return '<li>'+r.id+' <small>'+r.updated_at+'</small>'+(age<60&&age>-3600?' <span class="new">NEW</span>':'')+'</li>'}).join('');
+   g+='<div class="card"><h3>'+t+'</h3><div class="n">'+x.rows+extra+'</div><ul>'+li+'</ul></div>';
+  });
+  prev={};Object.keys(d.tables).forEach(function(t){prev[t]=d.tables[t].rows});
+  document.getElementById('grid').innerHTML=g;
+ }).catch(function(e){var m=document.getElementById('msg');m.className='bad';m.textContent='Not connected: '+e.message;});
+}
+load();setInterval(load,3000);
+</script></body></html>
